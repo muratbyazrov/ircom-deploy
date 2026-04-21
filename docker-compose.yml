@@ -1,0 +1,36 @@
+services:
+
+  # ── Telegram bot (webhook + digest scheduler) ─────────────────────────────
+  tg-bot:
+    build:
+      context: ./ircom-tg-bot
+    restart: unless-stopped
+    env_file: ./ircom-tg-bot/.env
+    environment:
+      BOT_DB_PATH: /app/data/bot.db
+      # DIGEST_FETCH_CRON: "0 9 * * *"
+      # DIGEST_SEND_CRON:  "0 10 * * *"
+    ports:
+      - "3000:3000"
+    volumes:
+      - tg_bot_data:/app/data
+
+  # ── Aggregator (Telegram channels → backend API) ───────────────────────────
+  aggregator:
+    build:
+      context: ./ircom-aggregator
+    restart: unless-stopped
+    env_file: ./ircom-aggregator/.env
+    environment:
+      TG_DB_PATH: /app/data/data.db
+      TG_PHOTOS_DIR: /app/data/media
+      SCHEDULER_ADS_INTERVAL_MIN: 60
+      SCHEDULER_SERVICES_INTERVAL_MIN: 60
+      SCHEDULER_TAXI_INTERVAL_MIN: 30
+      SCHEDULER_DEDUP_INTERVAL_MIN: 360
+    volumes:
+      - aggregator_data:/app/data
+
+volumes:
+  tg_bot_data:
+  aggregator_data:
